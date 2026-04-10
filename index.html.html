@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Abi ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: 'Segoe Script', cursive;
+  color: white;
+}
+
+/* escena */
+.scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+/* estrellas */
+.star {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  background: white;
+}
+
+/* sol centrado */
+.sun {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd700, #ff8c00, #ff4500);
+  box-shadow: 0 0 120px #ff8c00, 0 0 200px #ff4500;
+}
+
+/* titulo */
+.title {
+  position: absolute;
+  top: 4%;
+  width: 100%;
+  text-align: center;
+  font-size: 2.8rem;
+  color: #ff9de2;
+  text-shadow: 0 0 20px pink;
+}
+
+/* timer abajo */
+.timer {
+  position: absolute;
+  bottom: 5%;
+  width: 100%;
+  text-align: center;
+  font-size: 1.4rem;
+}
+
+/* planetas */
+.planet {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.8rem;
+  color: white;
+  cursor: pointer;
+  background: radial-gradient(circle at 30% 30%, #fff, #aaa);
+  box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5),
+              0 0 20px rgba(255,255,255,0.4);
+  transition: transform 0.3s;
+}
+
+.planet:hover {
+  transform: scale(1.2);
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene" id="scene"></div>
+
+<div class="title">✨ Todo el universo eres tú Abi ✨</div>
+<div class="timer" id="timer"></div>
+
+<script>
+const scene = document.getElementById("scene");
+
+// estrellas
+for (let i = 0; i < 200; i++) {
+  let s = document.createElement("div");
+  s.className = "star";
+  s.style.left = Math.random()*100 + "vw";
+  s.style.top = Math.random()*100 + "vh";
+  scene.appendChild(s);
+}
+
+// sol
+let sun = document.createElement("div");
+sun.className = "sun";
+scene.appendChild(sun);
+
+// planetas
+const data = [
+  {text:"Te amo", lang:"es"},
+  {text:"I love you", lang:"en"},
+  {text:"Je t'aime", lang:"fr"},
+  {text:"Ich liebe dich", lang:"de"},
+  {text:"愛してます", lang:"ja-JP"},
+  {text:"Eu te amo", lang:"pt"},
+  {text:"我爱你", lang:"zh-CN"}
+];
+
+let planets = [];
+let angleOffset = 0;
+
+data.forEach((p, i) => {
+  let el = document.createElement("div");
+  el.className = "planet";
+  el.innerText = p.text;
+
+  el.onclick = () => speak(p.text, p.lang);
+
+  scene.appendChild(el);
+  planets.push({el, i});
+});
+
+// VOZ mejorada
+function speak(text, lang) {
+  let msg = new SpeechSynthesisUtterance(text);
+  let voices = speechSynthesis.getVoices();
+
+  let voice = voices.find(v => v.lang.toLowerCase().includes(lang.toLowerCase()));
+  if (voice) msg.voice = voice;
+
+  msg.lang = lang;
+  speechSynthesis.speak(msg);
+}
+
+// órbitas suaves
+function animate() {
+  let cx = window.innerWidth/2;
+  let cy = window.innerHeight/2;
+  let r = 280;
+
+  angleOffset += 0.003;
+
+  planets.forEach((p, i) => {
+    let angle = (i / planets.length) * Math.PI*2 + angleOffset;
+
+    p.el.style.left = (cx + r*Math.cos(angle) - 40) + "px";
+    p.el.style.top  = (cy + r*Math.sin(angle) - 40) + "px";
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// movimiento suave (interpolado)
+let targetX = 0, targetY = 0;
+let currentX = 0, currentY = 0;
+
+document.addEventListener("mousemove", e => {
+  targetX = (e.clientX / window.innerWidth - 0.5) * 10;
+  targetY = (e.clientY / window.innerHeight - 0.5) * 10;
+});
+
+function smoothMove() {
+  currentX += (targetX - currentX) * 0.05;
+  currentY += (targetY - currentY) * 0.05;
+
+  scene.style.transform = `rotateY(${currentX}deg) rotateX(${-currentY}deg)`;
+
+  requestAnimationFrame(smoothMove);
+}
+smoothMove();
+
+// timer
+const start = new Date("2024-04-10T17:13:00");
+
+function updateTimer() {
+  let now = new Date();
+  let diff = now - start;
+
+  let d = Math.floor(diff / (1000*60*60*24));
+  let h = Math.floor(diff / (1000*60*60)) % 24;
+  let m = Math.floor(diff / (1000*60)) % 60;
+  let s = Math.floor(diff / 1000) % 60;
+
+  document.getElementById("timer").innerText =
+    `💖 ${d} días ${h}h ${m}m ${s}s juntos 💖`;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer();
+</script>
+
+</body>
+</html>
